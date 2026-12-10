@@ -109,7 +109,9 @@
      neu laden, damit die App nicht mit veraltetem Stand weiterarbeitet und die eingespielten Daten überschreibt ── */
   window.addEventListener('storage', function(e){
     if (e.storageArea !== window.localStorage) return;
-    if (e.key === null || (e.key === C.key && e.newValue !== e.oldValue)) location.reload();
+    /* nur neu laden, wenn sich echte Daten geändert haben: die Hub-Zusammenfassung (_hub) trägt bei jedem Speichern einen neuen Zeitstempel; ohne diesen Abgleich laden sich zwei offene Tabs gegenseitig endlos neu (Fehler „App zittert“, 10.12.2026) */
+    var ohneHub = function(v){ try { var d = JSON.parse(v); if (d && typeof d === 'object') delete d._hub; return JSON.stringify(d); } catch(x){ return v; } };
+    if (e.key === null || (e.key === C.key && ohneHub(e.newValue) !== ohneHub(e.oldValue))) location.reload();
   });
 
   /* ── nach dem Laden: Leiste, Tastatur, Übersetzung ── */
